@@ -1,31 +1,69 @@
 // service worker — galaxy-runner-3d
-// الشل (index.html والملفات المحلية) من الكاش، وأصول الـCDN المعروفة
-// (Three.js 0.160.0) بتتخزن runtime بعد أول تحميل وتتقدم cache-first بعد كده،
-// فاللعبة تشتغل أوفلاين بعد أول مرة. أول مرة يحتاج إنترنت.
-// إصلاح 2026-12-06: إضافة تخزين runtime للـCDN (كان الأوفلاين بيفشل رغم ادعاء PWA) + رفع إصدار الكاش.
-const CACHE = 'galaxy-runner-3d-v5';
-const CDN_CACHE = 'galaxy-runner-3d-cdn-v1';
+// إصلاح 2026-12-06 (SIM-FIX-3): خريطة الاستيراد اتنقلت للـ<head> قبل modulepreload
+// (كانت في الجسم بعد روابط التحميل المسبق، فعلى إعادة التحميل/الأوفلاين كانت الوحدات
+// بتتحل قبل ما الخريطة تتقرأ وبيطلع Failed to resolve module specifier "three").
+// هنا: الشل + سلسلة Three.js الكاملة (13 ملفاً شاملة BufferGeometryUtils اللي
+// GLTFLoader بيستوردها) بتتخزن precache عند التثبيت، فالأوفلاين يشتغل من أول زيارة.
+// مطابقة الكاش بتتجاهل query (?v=3 على models.js)، ورجوع index.html للتنقل فقط.
+const CACHE = 'galaxy-runner-3d-v6';
+const CDN_CACHE = 'galaxy-runner-3d-cdn-v2';
 const KEEP = [CACHE, CDN_CACHE];
-const CORE = ['./', './index.html', './models.js'];
-const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/'];
+const CORE = ['./', './index.html', './models.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './install.js'];
+const CDN_BASE = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+const CDN_FILES = [
+  'build/three.module.js',
+  'examples/jsm/loaders/GLTFLoader.js',
+  'examples/jsm/utils/BufferGeometryUtils.js',
+  'examples/jsm/postprocessing/EffectComposer.js',
+  'examples/jsm/postprocessing/RenderPass.js',
+  'examples/jsm/postprocessing/UnrealBloomPass.js',
+  'examples/jsm/postprocessing/OutputPass.js',
+  'examples/jsm/postprocessing/Pass.js',
+  'examples/jsm/postprocessing/ShaderPass.js',
+  'examples/jsm/postprocessing/MaskPass.js',
+  'examples/jsm/shaders/CopyShader.js',
+  'examples/jsm/shaders/LuminosityHighPassShader.js',
+  'examples/jsm/shaders/OutputShader.js'
+];
 function isCDN(url) {
-  return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; });
+  return url.indexOf(CDN_BASE) === 0;
 }
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
+function precacheOne(cache, url) {
+  return fetch(url).then(function (res) {
+    if (res && (res.ok || res.type === 'opaque')) return cache.put(url, res);
+  }).catch(function () {});
+}
+self.addEventListener('install', (e) => {
+  e.waitUntil(Promise.all([
+    caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => precacheOne(c, u)))),
+    caches.open(CDN_CACHE).then((c) => Promise.all(CDN_FILES.map((f) => precacheOne(c, CDN_BASE + f))))
+  ]).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => KEEP.indexOf(k) === -1).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (isCDN(e.request.url)) {
-    // cache-first للـCDN المعروف: أول مرة من الشبكة وبيتخزن، وبعدها من الكاش (أوفلاين)
+    // cache-first للـCDN المعروف: precache عند التثبيت + runtime كاحتياطي
     e.respondWith(caches.open(CDN_CACHE).then((cache) => cache.match(e.request).then((hit) => {
       if (hit) return hit;
       return fetch(e.request).then((res) => {
         if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone());
         return res;
-      });
+      }).catch(() => new Response('', { status: 504, statusText: 'offline' }));
     })));
     return;
   }
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).catch(() => caches.match('./index.html'))));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => {
+    if (r) return r;
+    return fetch(e.request).then((res) => {
+      if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+      }
+      return res;
+    }).catch(() => {
+      if (e.request.mode === 'navigate') return caches.match('./index.html');
+      return new Response('', { status: 504, statusText: 'offline' });
+    });
+  }));
 });
-// offline fallback: عند فشل الشبكة يُقدَّم index.html من الكاش إن وُجد (offline)
