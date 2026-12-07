@@ -5,7 +5,9 @@
 // هنا: الشل + سلسلة Three.js الكاملة (13 ملفاً شاملة BufferGeometryUtils اللي
 // GLTFLoader بيستوردها) بتتخزن precache عند التثبيت، فالأوفلاين يشتغل من أول زيارة.
 // مطابقة الكاش بتتجاهل query (?v=3 على models.js)، ورجوع index.html للتنقل فقط.
-const CACHE = 'galaxy-runner-3d-v7';
+const CACHE = 'galaxy-runner-3d-v8';
+const PREFIX = 'galaxy-runner-3d-';
+function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'galaxy-runner-3d-cdn-v2';
 const KEEP = [CACHE, CDN_CACHE];
 const CORE = ['./', './index.html', './models.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './install.js'];
@@ -39,7 +41,7 @@ self.addEventListener('install', (e) => {
     caches.open(CDN_CACHE).then((c) => Promise.all(CDN_FILES.map((f) => precacheOne(c, CDN_BASE + f))))
   ]).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => KEEP.indexOf(k) === -1).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (isCDN(e.request.url)) {
