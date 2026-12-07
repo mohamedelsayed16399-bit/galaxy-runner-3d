@@ -64,7 +64,9 @@ button{font-family:inherit;cursor:pointer}
 .bg2{background:linear-gradient(#02040fdd,#02040fcc)}
 .btn{background:linear-gradient(90deg,#08f,#4fd);color:#021;border:0;border-radius:40px;padding:14px 38px;font-size:21px;font-weight:900;box-shadow:0 0 22px #0af8}
 .btn.alt{background:#ffffff18;color:#fff;border:1px solid #fff6;box-shadow:none;font-size:18px;padding:11px 26px}
-.btn.sm{font-size:16px;padding:9px 18px}
+.btn.sm{font-size:16px;padding:9px 18px;min-height:44px}
+/* simfix-5: tap targets >=44px (export button was 24px, .sm buttons 42px) */
+button{min-height:44px;min-width:44px}
 .btn:active{transform:scale(.96)}
 #title{justify-content:space-between;text-align:center;background:linear-gradient(#02040fcc,#02040f11 35%,#02040f11 55%,#02040fdd)}
 #title .logo{margin-top:7vh}

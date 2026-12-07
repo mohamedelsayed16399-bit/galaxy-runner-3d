@@ -5,7 +5,7 @@
 // هنا: الشل + سلسلة Three.js الكاملة (13 ملفاً شاملة BufferGeometryUtils اللي
 // GLTFLoader بيستوردها) بتتخزن precache عند التثبيت، فالأوفلاين يشتغل من أول زيارة.
 // مطابقة الكاش بتتجاهل query (?v=3 على models.js)، ورجوع index.html للتنقل فقط.
-const CACHE = 'galaxy-runner-3d-v6';
+const CACHE = 'galaxy-runner-3d-v7';
 const CDN_CACHE = 'galaxy-runner-3d-cdn-v2';
 const KEEP = [CACHE, CDN_CACHE];
 const CORE = ['./', './index.html', './models.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './install.js'];
