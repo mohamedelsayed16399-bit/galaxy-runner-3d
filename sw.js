@@ -39,7 +39,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(Promise.all([
     caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => precacheOne(c, u)))),
     caches.open(CDN_CACHE).then((c) => Promise.all(CDN_FILES.map((f) => precacheOne(c, CDN_BASE + f))))
-  ]).then(() => self.skipWaiting()));
+  ]));
 });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
