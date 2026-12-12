@@ -136,8 +136,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
   </div>
   <div id="hMid">
     <div id="hearts"><i></i><i></i><i></i></div>
-    <div class="chip"><span class="cl">شظايا</span> <b id="hShards">٠</b><span id="hShardsT">/٢٨</span></div>
-    <div class="chip"><span class="cl">الوقت</span> <b id="hTime">٠:٠٠</b></div>
+    <div class="chip"><span class="cl">شظايا</span> <b id="hShards" dir="ltr">٠/٢٨</b></div>
+    <div class="chip"><span class="cl">الوقت</span> <b id="hTime" dir="ltr">٠:٠٠</b></div>
     <div class="chip" id="hChainC" style="display:none">×<b id="hChain">٠</b> سلسلة</div>
   </div>
   <div id="vbar"><div class="g"></div><div id="vfill"></div><div id="vmark"></div></div>
@@ -154,7 +154,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
   <p class="tag">امسك صباعك تقرّب من الكوكب… سيب تطير… والكوكب اللي بعده يمسكك. كل ما تقرب أكتر، تطلع أسرع.</p>
   <div class="btns">
     <button class="btn primary" id="bPlay">▶ ابدأ</button>
-    <button class="btn" id="bMap">المراحل <span class="n">★ <b id="tStars">٠</b>/٣٦</span></button>
+    <button class="btn" id="bMap">النجوم <span class="n">★ <b id="tStars">٠</b>/٣٦</span></button>
     <button class="btn ghost" id="bSound">🔊 الصوت شغال</button>
   </div>
   <div class="foot">٤ قطاعات · ١٢ مرحلة · لمس فقط</div>
@@ -163,7 +163,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
 <!-- خريطة المراحل -->
 <div class="screen" id="map">
   <div class="head">
-    <button class="btn sm" id="bBack" style="max-width:96px">→ رجوع</button>
+    <button class="btn sm" id="bBack" style="max-width:96px"><span style="margin-left:4px">→</span> رجوع</button>
     <h2>خريطة الحملة</h2>
     <div class="st">★ <b id="mStars">٠</b>/٣٦</div>
   </div>
@@ -227,6 +227,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
 </div>
 
 <div class="loading" id="loading"><div class="spin"></div><div>بنجهز المجرة…</div></div>
-<script type="module" src="game.js"></script>
+<script src="game.pkg.js"></script>
+<script>
+(async () => {
+  try {
+    const bin = atob(window.__GPKG);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const code = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    await import(url);
+  } catch (e) {
+    document.getElementById('loading').innerHTML = '<div style="padding:24px;text-align:center;line-height:2">حصلت مشكلة في التحميل<br>اقفل الصفحة وافتحها تاني</div>';
+  }
+})();
+</script>
 </body>
 </html>
