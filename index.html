@@ -29,12 +29,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
 #hud.on{opacity:1}
 #hTop{position:absolute;top:calc(var(--safe-t) + 10px);right:12px;left:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .stageTag{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:13px;line-height:1.5;backdrop-filter:blur(8px)}
-.stageTag b{font-size:15px;color:#fff}
+.stageTag b{font-size:17px;color:#fff;font-weight:900}
 .stageTag .sec{color:var(--acc);font-weight:700}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:17px;backdrop-filter:blur(8px)}
 #hMid{position:absolute;top:calc(var(--safe-t) + 86px);right:12px;left:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
-.chip b{font-size:14px}
+.chip b{font-size:17px;font-weight:900;letter-spacing:.5px}
 .chip .cl{color:#9db0d0;font-weight:600;font-size:12px}
 #hearts{display:flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 9px}
 #hearts i{width:12px;height:12px;border-radius:3px;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d99;display:block;transform:rotate(45deg)}
@@ -132,12 +132,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
 <div id="hud">
   <div id="hTop">
     <button id="pauseBtn" aria-label="إيقاف">⏸</button>
-    <div class="stageTag"><span class="sec" id="hSec">حزام الشظايا</span> · <b id="hNum">1</b>/12<br><span id="hName">الانطلاق</span><div id="pips"></div></div>
+    <div class="stageTag"><span class="sec" id="hSec">حزام الشظايا</span> · <b id="hNum">١</b>/١٢<br><span id="hName">الانطلاق</span><div id="pips"></div></div>
   </div>
   <div id="hMid">
     <div id="hearts"><i></i><i></i><i></i></div>
-    <div class="chip"><span class="cl">شظايا</span> <b id="hShards" dir="ltr">0/28</b></div>
-    <div class="chip"><span class="cl">الوقت</span> <b id="hTime" dir="ltr">0:00</b></div>
+    <div class="chip"><span class="cl">شظايا</span> <b id="hShards" dir="ltr">٠/٢٨</b></div>
+    <div class="chip"><span class="cl">الوقت</span> <b id="hTime" dir="ltr">٠:٠٠</b></div>
     <div class="chip" id="hChainC" style="display:none">×<b id="hChain">٠</b> سلسلة</div>
   </div>
   <div id="vbar"><div class="g"></div><div id="vfill"></div><div id="vmark"></div></div>
@@ -154,7 +154,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
   <p class="tag">امسك صباعك تقرّب من الكوكب… سيب تطير… والكوكب اللي بعده يمسكك. كل ما تقرب أكتر، تطلع أسرع.</p>
   <div class="btns">
     <button class="btn primary" id="bPlay">▶ ابدأ</button>
-    <button class="btn" id="bMap">النجوم <span class="n">★ <b id="tStars">0</b>/36</span></button>
+    <button class="btn" id="bMap">النجوم <span class="n">★ <b id="tStars">٠</b>/٣٦</span></button>
     <button class="btn ghost" id="bSound">🔊 الصوت شغال</button>
   </div>
   <div class="foot">٤ قطاعات · ١٢ مرحلة · لمس فقط</div>
@@ -165,7 +165,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
   <div class="head">
     <button class="btn sm" id="bBack" style="max-width:96px"><span style="margin-left:4px">→</span> رجوع</button>
     <h2>خريطة الحملة</h2>
-    <div class="st">★ <b id="mStars">0</b>/36</div>
+    <div class="st">★ <b id="mStars">٠</b>/٣٦</div>
   </div>
   <div id="mapList"></div>
   <div style="height:20px"></div>
